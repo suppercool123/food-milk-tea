@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food & Milk Tea - Đặt món trực tuyến</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #fffaf5;
+            color: #333;
+        }
+
+        header {
+            background: #d94f30;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { font-size: 25px; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 22px;
+            font-weight: bold;
+        }
+
+        .banner {
+            padding: 75px 8%;
+            background: linear-gradient(120deg, #ffb36b, #ffe0b2);
+            text-align: center;
+        }
+
+        .banner h2 {
+            font-size: 38px;
+            margin-bottom: 15px;
+            color: #762c18;
+        }
+
+        .banner p {
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+
+        .banner button {
+            padding: 13px 28px;
+            border: none;
+            border-radius: 25px;
+            background: #d94f30;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 45px 8%;
+        }
+
+        .container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #b83d25;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .product {
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .product img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .product h3 { margin: 15px 0 8px; }
+
+        .price {
+            color: #d94f30;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        .product button {
+            background: #d94f30;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #54291e;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🍔 Food & Milk Tea</h1>
+    <nav>
+        <a href="#">Trang chủ</a>
+        <a href="#products">Thực đơn</a>
+        <a href="#contact">Liên hệ</a>
+        <a href="#">Giỏ hàng 🛒</a>
+    </nav>
+</header>
+
+<section class="banner">
+    <h2>Đặt món ngon - Giao tận nơi!</h2>
+    <p>Thưởng thức những món ăn hấp dẫn mỗi ngày.</p>
+    <button onclick="document.getElementById('products').scrollIntoView()">
+        Đặt món ngay
+    </button>
+</section>
+
+<section class="container" id="products">
+    <h2>🍟 MÓN ĂN NỔI BẬT</h2>
+
+    <div class="products">
+        <div class="product">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Hamburger">
+            <h3>Hamburger bò</h3>
+            <p>Bánh mì kẹp bò thơm ngon</p>
+            <div class="price">45.000đ</div>
+            <button onclick="alert('Bạn đã chọn Hamburger bò!')">Đặt món</button>
+        </div>
+
+        <div class="product">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500" alt="Pizza">
+            <h3>Pizza phô mai</h3>
+            <p>Pizza nóng hổi, phô mai béo ngậy</p>
+            <div class="price">89.000đ</div>
+            <button onclick="alert('Bạn đã chọn Pizza phô mai!')">Đặt món</button>
+        </div>
+
+        <div class="product">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" alt="Pizza hải sản">
+            <h3>Pizza hải sản</h3>
+            <p>Hải sản tươi ngon hấp dẫn</p>
+            <div class="price">99.000đ</div>
+            <button onclick="alert('Bạn đã chọn Pizza hải sản!')">Đặt món</button>
+        </div>
+
+        <div class="product">
+            <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500" alt="Mì">
+            <h3>Mì trộn đặc biệt</h3>
+            <p>Mì trộn đậm đà hương vị</p>
+            <div class="price">39.000đ</div>
+            <button onclick="alert('Bạn đã chọn Mì trộn!')">Đặt món</button>
+        </div>
+    </div>
+</section>
+
+<footer id="contact">
+    <h3>Food & Milk Tea</h3>
+    <p>Địa chỉ: Việt Nam</p>
+    <p>Hotline: 0900 000 000</p>
+    <p>© 2026 Food & Milk Tea</p>
+</footer>
+
+</body>
+</html>

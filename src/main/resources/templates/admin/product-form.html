@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý sản phẩm - Food & Milk Tea</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+
+        .header {
+            background: #e85d24;
+            color: white;
+            padding: 20px;
+        }
+
+        .header-inner {
+            max-width: 900px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 0 15px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.07);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #e85d24;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .price-note {
+            display: block;
+            margin-top: 7px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .price-preview {
+            margin-top: 10px;
+            padding: 12px;
+            background: #fff3eb;
+            color: #e85d24;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .back-btn {
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .save-btn {
+            background: #e85d24;
+            color: white;
+            flex: 1;
+        }
+
+        .save-btn:hover {
+            background: #c84a19;
+        }
+
+        .back-btn {
+            background: #777;
+            color: white;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #a51e1e;
+            background: #ffe5e5;
+        }
+
+        @media(max-width: 550px) {
+            .form-card {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <h2>Food & Milk Tea</h2>
+        <span>Quản lý sản phẩm</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="form-card">
+
+        <h2 th:text="${pageTitle}">Thêm sản phẩm</h2>
+
+        <div th:if="${error != null}"
+             class="message error"
+             th:text="${error}">
+        </div>
+
+        <form th:action="${formAction}" method="post">
+
+            <!-- Tên sản phẩm -->
+            <div class="form-group">
+                <label for="name">Tên sản phẩm *</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    th:value="${product.name}"
+                    placeholder="Ví dụ: Trà sữa trân châu"
+                    maxlength="255"
+                    required>
+            </div>
+
+            <!-- Mô tả -->
+            <div class="form-group">
+                <label for="description">Mô tả sản phẩm</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    maxlength="255"
+                    placeholder="Nhập mô tả sản phẩm..."
+                    th:text="${product.description}"></textarea>
+            </div>
+
+            <!-- Giá -->
+            <div class="form-group">
+                <label for="price">Giá sản phẩm (VNĐ) *</label>
+
+                <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    th:value="${product.price}"
+                    min="1000"
+                    step="1000"
+                    placeholder="Ví dụ: 35000"
+                    required>
+
+                <span class="price-note">
+                    Giá phải lớn hơn 0. Hệ thống tự động làm tròn đến hàng nghìn.
+                </span>
+
+                <div class="price-preview">
+                    Giá sau làm tròn:
+                    <span id="pricePreview">0 đ</span>
+                </div>
+            </div>
+
+            <!-- Danh mục -->
+            <div class="form-group">
+                <label for="category">Danh mục *</label>
+
+                <select id="category" name="category" required>
+
+                    <option value="">-- Chọn danh mục --</option>
+
+                    <option
+                        th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}"
+                        th:selected="${product.category != null
+                            and product.category == cat}">
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Tồn kho -->
+            <div class="form-group">
+                <label for="stock">Số lượng tồn kho *</label>
+
+                <input
+                    type="number"
+                    id="stock"
+                    name="stock"
+                    th:value="${product.stock}"
+                    min="0"
+                    step="1"
+                    placeholder="Ví dụ: 50"
+                    required>
+            </div>
+
+            <!-- Hình ảnh -->
+            <div class="form-group">
+                <label for="imageUrl">Đường dẫn hình ảnh</label>
+
+                <input
+                    type="text"
+                    id="imageUrl"
+                    name="imageUrl"
+                    th:value="${product.imageUrl}"
+                    placeholder="/images/tra-sua.jpg">
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" class="save-btn">
+                    Lưu sản phẩm
+                </button>
+
+                <a href="/admin/products" class="back-btn">
+                    Quay lại
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+    const priceInput = document.getElementById("price");
+    const pricePreview = document.getElementById("pricePreview");
+
+    function updatePricePreview() {
+
+        const price = Number(priceInput.value);
+
+        if (!Number.isFinite(price) || price <= 0) {
+            pricePreview.textContent = "0 đ";
+            return;
+        }
+
+        const roundedPrice = Math.round(price / 1000) * 1000;
+
+        pricePreview.textContent =
+            roundedPrice.toLocaleString("vi-VN") + " đ";
+    }
+
+    priceInput.addEventListener("input", updatePricePreview);
+
+    document.addEventListener("DOMContentLoaded", updatePricePreview);
+</script>
+
+</body>
+</html>

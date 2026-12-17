@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Quản lý tài khoản - Food & Milk Tea</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e85d04, #ff8c42);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+        }
+
+        .header p {
+            margin: 0;
+        }
+
+        .back {
+            display: inline-block;
+            background: #555;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            background: #333;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .panel h2 {
+            color: #e85d04;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e85d04;
+            box-shadow: 0 0 0 2px rgba(232,93,4,.12);
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        button:hover {
+            opacity: .85;
+        }
+
+        .primary {
+            background: #e85d04;
+            color: white;
+        }
+
+        .blue {
+            background: #1976d2;
+            color: white;
+        }
+
+        .red {
+            background: #dc3545;
+            color: white;
+        }
+
+        .green {
+            background: #198754;
+            color: white;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #fff0e5;
+            color: #9d3900;
+        }
+
+        tbody tr:hover {
+            background: #fffaf6;
+        }
+
+        td form {
+            margin-bottom: 12px;
+        }
+
+        .actions {
+            min-width: 200px;
+        }
+
+        .status-active {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .status-locked {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .role-select {
+            min-width: 135px;
+        }
+
+        .password-input {
+            min-width: 170px;
+        }
+
+        .note {
+            color: #607d8b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .protected {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <h1>QUẢN LÝ TÀI KHOẢN</h1>
+
+        <p>Hệ thống quản trị Food & Milk Tea</p>
+
+    </header>
+
+    <a class="back" th:href="@{/admin/dashboard}">
+        ← Quay lại Dashboard
+    </a>
+
+    <!-- THÔNG BÁO -->
+    <div th:if="${success}"
+         class="message success"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}"
+         class="message error"
+         th:text="${error}">
+    </div>
+
+    <!-- TẠO TÀI KHOẢN -->
+    <section class="panel">
+
+        <h2>+ Tạo tài khoản mới</h2>
+
+        <form th:action="@{/admin/accounts/create}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Tên đăng nhập</label>
+
+                    <input type="text"
+                           name="username"
+                           maxlength="100"
+                           placeholder="Nhập tên đăng nhập"
+                           required>
+                </div>
+
+                <div>
+                    <label>Mật khẩu</label>
+
+                    <input type="password"
+                           name="password"
+                           minlength="8"
+                           placeholder="Tối thiểu 8 ký tự"
+                           required>
+                </div>
+
+                <div>
+                    <label>Họ và tên</label>
+
+                    <input type="text"
+                           name="fullName"
+                           maxlength="150"
+                           placeholder="Nhập họ và tên"
+                           required>
+                </div>
+
+                <div>
+                    <label>Email</label>
+
+                    <input type="email"
+                           name="email"
+                           maxlength="190"
+                           placeholder="example@gmail.com">
+                </div>
+
+                <div>
+                    <label>Phân quyền</label>
+
+                    <select name="role" required>
+
+                        <option value="ADMIN">
+                            ADMIN
+                        </option>
+
+                        <option value="STAFF">
+                            STAFF
+                        </option>
+
+                        <option value="SUPER_ADMIN"
+                                th:if="${isSuperAdmin}">
+                            SUPER_ADMIN
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary">
+                + Tạo tài khoản
+            </button>
+
+        </form>
+
+        <p class="note">
+            Mật khẩu sẽ được mã hóa BCrypt trước khi lưu vào cơ sở dữ liệu.
+        </p>
+
+    </section>
+
+    <!-- DANH SÁCH TÀI KHOẢN -->
+    <section class="panel">
+
+        <h2>Danh sách tài khoản</h2>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Tài khoản</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Quyền</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="account : ${admins}">
+
+                        <td th:text="${account.id}"></td>
+
+                        <td th:text="${account.username}"></td>
+
+                        <td th:text="${account.fullName}"></td>
+
+                        <td th:text="${account.email != null ? account.email : 'Chưa cập nhật'}"></td>
+
+                        <!-- THAY ĐỔI QUYỀN -->
+                        <td>
+
+                            <form th:if="${isSuperAdmin or account.role != 'SUPER_ADMIN'}"
+                                  th:action="@{/admin/accounts/{id}/role(id=${account.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <select name="role"
+                                        class="role-select">
+
+                                    <option value="ADMIN"
+                                            th:selected="${account.role == 'ADMIN'}">
+                                        ADMIN
+                                    </option>
+
+                                    <option value="STAFF"
+                                            th:selected="${account.role == 'STAFF'}">
+                                        STAFF
+                                    </option>
+
+                                    <option value="SUPER_ADMIN"
+                                            th:if="${isSuperAdmin}"
+                                            th:selected="${account.role == 'SUPER_ADMIN'}">
+                                        SUPER_ADMIN
+                                    </option>
+
+                                </select>
+
+                                <button class="blue" type="submit">
+                                    Lưu quyền
+                                </button>
+
+                            </form>
+
+                            <span th:if="${!isSuperAdmin and account.role == 'SUPER_ADMIN'}"
+                                  class="protected">
+                                Tài khoản được bảo vệ
+                            </span>
+
+                        </td>
+
+                        <!-- TRẠNG THÁI -->
+                        <td>
+
+                            <span th:if="${account.enabled}"
+                                  class="status-active">
+                                Đang hoạt động
+                            </span>
+
+                            <span th:unless="${account.enabled}"
+                                  class="status-locked">
+                                Đã khóa
+                            </span>
+
+                        </td>
+
+                        <!-- CÁC THAO TÁC -->
+                        <td class="actions">
+
+                            <div th:if="${isSuperAdmin or account.role != 'SUPER_ADMIN'}">
+
+                                <!-- KHÓA / MỞ KHÓA -->
+                                <form th:action="@{/admin/accounts/{id}/status(id=${account.id})}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <input type="hidden"
+                                           name="enabled"
+                                           th:value="${!account.enabled}">
+
+                                    <button type="submit"
+                                            th:class="${account.enabled ? 'red' : 'green'}"
+                                            th:text="${account.enabled ? 'Khóa tài khoản' : 'Mở khóa'}">
+                                    </button>
+
+                                </form>
+
+                                <!-- RESET MẬT KHẨU -->
+                                <form th:action="@{/admin/accounts/{id}/reset-password(id=${account.id})}"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <input type="password"
+                                           name="newPassword"
+                                           class="password-input"
+                                           placeholder="Mật khẩu mới"
+                                           minlength="8"
+                                           required>
+
+                                    <button type="submit" class="primary">
+                                        Reset mật khẩu
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <span th:if="${!isSuperAdmin and account.role == 'SUPER_ADMIN'}"
+                                  class="protected">
+                                Không được phép thao tác
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- DANH SÁCH RỖNG -->
+                    <tr th:if="${#lists.isEmpty(admins)}">
+
+                        <td colspan="7">
+                            Chưa có tài khoản nào.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

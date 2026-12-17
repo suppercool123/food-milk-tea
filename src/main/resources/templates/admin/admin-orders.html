@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn hàng</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 30px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #e85d04;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .back-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .back-links a {
+            display: inline-block;
+            padding: 11px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .dashboard-btn {
+            background: #2563eb;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 1100px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #e85d04;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #fff3e8;
+        }
+
+        a {
+            color: #e85d04;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        button {
+            background: #e85d04;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c94d00;
+        }
+
+        select {
+            padding: 7px;
+            margin-bottom: 5px;
+        }
+
+        .notice {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-form input {
+            padding: 10px;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .search-form select {
+            padding: 10px;
+        }
+
+        .search-form button {
+            padding: 10px 20px;
+        }
+
+        .payment-paid {
+            color: #16803c;
+            font-weight: bold;
+            background: #dcfce7;
+            padding: 7px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .payment-unpaid {
+            color: #b45309;
+            font-weight: bold;
+            background: #fef3c7;
+            padding: 7px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>QUẢN LÝ ĐƠN HÀNG FOOD & MILK TEA</h1>
+
+<!-- CHỈ GIỮ ĐƯỜNG DẪN DASHBOARD -->
+<div class="back-links">
+    <a href="/admin/dashboard" class="dashboard-btn">
+        ← Quay về Dashboard
+    </a>
+</div>
+
+<!-- TÌM KIẾM VÀ LỌC -->
+<form action="/admin/orders" method="get" class="search-form">
+
+    <input type="text"
+           name="keyword"
+           placeholder="Nhập tên khách hàng hoặc số điện thoại"
+           th:value="${keyword}">
+
+    <select name="status">
+
+        <option value="">Tất cả trạng thái</option>
+
+        <option value="PENDING"
+                th:selected="${selectedStatus == 'PENDING'}">
+            Chờ xác nhận
+        </option>
+
+        <option value="CONFIRMED"
+                th:selected="${selectedStatus == 'CONFIRMED'}">
+            Đã xác nhận
+        </option>
+
+        <option value="SHIPPING"
+                th:selected="${selectedStatus == 'SHIPPING'}">
+            Đang giao
+        </option>
+
+        <option value="COMPLETED"
+                th:selected="${selectedStatus == 'COMPLETED'}">
+            Hoàn thành
+        </option>
+
+        <option value="CANCELLED"
+                th:selected="${selectedStatus == 'CANCELLED'}">
+            Đã hủy
+        </option>
+
+    </select>
+
+    <button type="submit">Tìm kiếm</button>
+
+    <a href="/admin/orders">Xóa bộ lọc</a>
+
+</form>
+
+<!-- BẢNG ĐƠN HÀNG -->
+<div class="container">
+
+    <div th:if="${success}"
+         class="notice success"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}"
+         class="notice error"
+         th:text="${error}">
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Số điện thoại</th>
+                <th>Địa chỉ</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái đơn hàng</th>
+                <th>Thanh toán</th>
+                <th>Cập nhật trạng thái</th>
+                <th>Ngày đặt</th>
+                <th>Chi tiết</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="order : ${orders}">
+
+                <td th:text="${order.id}"></td>
+                <td th:text="${order.customerName}"></td>
+                <td th:text="${order.phone}"></td>
+                <td th:text="${order.address}"></td>
+
+                <td th:text="${#numbers.formatDecimal(order.total, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></td>
+
+                <td th:text="${order.status}"></td>
+
+                <td>
+                    <span th:if="${order.paymentStatus == 'PAID'}"
+                          class="payment-paid">
+                        Đã thanh toán
+                    </span>
+
+                    <span th:unless="${order.paymentStatus == 'PAID'}"
+                          class="payment-unpaid">
+                        Chưa thanh toán
+                    </span>
+                </td>
+
+                <td>
+                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+                          method="post">
+
+                        <select name="status">
+
+                            <option value="PENDING"
+                                    th:selected="${order.status == 'PENDING'}">
+                                Chờ xác nhận
+                            </option>
+
+                            <option value="CONFIRMED"
+                                    th:selected="${order.status == 'CONFIRMED'}">
+                                Đã xác nhận
+                            </option>
+
+                            <option value="SHIPPING"
+                                    th:selected="${order.status == 'SHIPPING'}">
+                                Đang giao
+                            </option>
+
+                            <option value="COMPLETED"
+                                    th:selected="${order.status == 'COMPLETED'}">
+                                Đã hoàn thành
+                            </option>
+
+                            <option value="CANCELLED"
+                                    th:selected="${order.status == 'CANCELLED'}">
+                                Đã hủy
+                            </option>
+
+                        </select>
+
+                        <button type="submit">Cập nhật</button>
+
+                    </form>
+                </td>
+
+                <td th:text="${order.createdAt}"></td>
+
+                <td>
+                    <a th:href="@{/admin/orders/{id}(id=${order.id})}">
+                        Xem chi tiết
+                    </a>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="10">
+                    Chưa có đơn hàng nào.
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết đơn hàng</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 1000px;
+            margin: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #2457a7;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 30px;
+        }
+
+        .info {
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .payment-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .payment-unpaid {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2457a7;
+            color: white;
+        }
+
+        .total {
+            font-size: 22px;
+            color: #e53935;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 25px;
+        }
+
+        .buttons {
+            margin-top: 25px;
+        }
+
+        .buttons a {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #2457a7;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 8px;
+        }
+
+        .buttons a:hover {
+            background: #163e7c;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Chi tiết đơn hàng</h1>
+
+    <div class="info">
+
+        <p>
+            <b>Mã đơn hàng:</b>
+            <span th:text="${order.id}"></span>
+        </p>
+
+        <p>
+            <b>Khách hàng:</b>
+            <span th:text="${order.customerName}"></span>
+        </p>
+
+        <p>
+            <b>Số điện thoại:</b>
+            <span th:text="${order.phone}"></span>
+        </p>
+
+        <p>
+            <b>Địa chỉ:</b>
+            <span th:text="${order.address}"></span>
+        </p>
+
+        <p>
+            <b>Trạng thái đơn hàng:</b>
+            <span th:text="${order.status}"></span>
+        </p>
+
+        <p>
+            <b>Trạng thái thanh toán:</b>
+
+            <span th:if="${order.paymentStatus == 'PAID'}"
+                  class="status payment-paid">
+                Đã thanh toán
+            </span>
+
+            <span th:unless="${order.paymentStatus == 'PAID'}"
+                  class="status payment-unpaid">
+                Chưa thanh toán
+            </span>
+        </p>
+
+    </div>
+
+    <h2>Danh sách món ăn</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tên món</th>
+                <th>Đơn giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.productName}"></td>
+
+                <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+                <td th:text="${item.quantity}"></td>
+
+                <td th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="total">
+        Tổng tiền:
+        <span th:text="${#numbers.formatDecimal(order.total, 0, 'COMMA', 0, 'POINT')}"></span> đ
+    </p>
+
+    <div class="buttons">
+        <a href="/admin/orders">← Danh sách đơn hàng</a>
+        <a href="/admin/dashboard">Dashboard</a>
+    </div>
+
+</div>
+</body>
+</html>

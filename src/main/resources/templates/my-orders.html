@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lịch sử đơn hàng - Food & Milk Tea</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #e67e22;
+        }
+
+        .order {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0001;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #e67e22;
+        }
+
+        .button, button {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #e67e22;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+        }
+
+        .button:hover, button:hover {
+            background: #d35400;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .logout {
+            background: #777;
+        }
+
+        .logout:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>📦 Lịch sử đơn hàng</h2>
+
+    <p>
+        Xin chào,
+        <strong th:text="${customer.fullName}"></strong>
+    </p>
+
+    <a th:href="@{/my-account}" class="button">
+        👤 Tài khoản của tôi
+    </a>
+
+    <a th:href="@{/}" class="button">
+        🏠 Trang chủ
+    </a>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="empty">
+        <h3>Bạn chưa có đơn hàng nào.</h3>
+        <p>Các đơn hàng bạn đặt khi đăng nhập sẽ xuất hiện tại đây.</p>
+        <a th:href="@{/}" class="button">Đặt món ngay</a>
+    </div>
+
+    <div th:each="order : ${orders}" class="order">
+
+        <h3>
+            Đơn hàng #
+            <span th:text="${order.id}"></span>
+        </h3>
+
+        <p>
+            Người nhận:
+            <strong th:text="${order.customerName}"></strong>
+        </p>
+
+        <p>
+            Số điện thoại:
+            <span th:text="${order.phone}"></span>
+        </p>
+
+        <p>
+            Địa chỉ giao hàng:
+            <span th:text="${order.address}"></span>
+        </p>
+
+        <p>
+            Tổng tiền:
+            <strong th:text="${#numbers.formatDecimal(order.total, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></strong>
+        </p>
+
+        <p>
+            Trạng thái đơn hàng:
+            <span class="status" th:text="${order.status}"></span>
+        </p>
+
+        <p>
+            Trạng thái thanh toán:
+            <span th:text="${order.paymentStatus}"></span>
+        </p>
+
+        <p>
+            Phương thức thanh toán:
+            <span th:text="${order.paymentMethod}"></span>
+        </p>
+
+        <a th:href="@{/my-orders/{id}(id=${order.id})}"
+           class="button">
+            Xem chi tiết đơn hàng
+        </a>
+
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="logout">
+            Đăng xuất
+        </button>
+    </form>
+
+</div>
+
+</body>
+</html>

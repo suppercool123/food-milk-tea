@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sản phẩm</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #243b64;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        a, button {
+            display: inline-block;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add {
+            background: #198754;
+        }
+
+        .back {
+            background: #64748b;
+        }
+
+        .edit {
+            background: #0d6efd;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #243b64;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .product-image {
+            width: 75px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 7px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                overflow-x: auto;
+                padding: 15px;
+            }
+
+            table {
+                min-width: 750px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h1>Quản lý sản phẩm</h1>
+            <p>Website Food & Milk Tea</p>
+        </div>
+
+        <div>
+            <a href="/admin/products/add" class="add">
+                + Thêm sản phẩm
+            </a>
+
+            <a href="/admin/dashboard" class="back">
+                ← Quay về Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Hình ảnh</th>
+            <th>Tên sản phẩm</th>
+            <th>Danh mục</th>
+            <th>Giá</th>
+            <th>Tồn kho</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.id}"></td>
+
+            <td>
+                <img th:if="${product.imageUrl != null
+                    and !#strings.isEmpty(product.imageUrl)}"
+                     th:src="${product.imageUrl}"
+                     th:alt="${product.name}"
+                     class="product-image">
+
+                <span th:unless="${product.imageUrl != null
+                    and !#strings.isEmpty(product.imageUrl)}">
+                    Chưa có ảnh
+                </span>
+            </td>
+
+            <td th:text="${product.name}"></td>
+
+            <td th:text="${product.category}"></td>
+
+            <td th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+
+            <td th:text="${product.stock}"></td>
+
+            <td>
+                <div class="actions">
+
+                    <a th:href="@{/admin/products/edit/{id}(id=${product.id})}"
+                       class="edit">
+                        Sửa
+                    </a>
+
+                    <form th:action="@{/admin/products/delete/{id}(id=${product.id})}"
+                          method="post"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+
+                        <button type="submit" class="delete">
+                            Xóa
+                        </button>
+
+                    </form>
+
+                </div>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(products)}">
+            <td colspan="7" style="text-align:center">
+                Chưa có sản phẩm nào.
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

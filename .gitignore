@@ -1,0 +1,23 @@
+
+# File cấu hình chứa thông tin kết nối
+.env
+.env.*
+!.env.example
+
+# File sao lưu cơ sở dữ liệu
+*.sql
+*.sql.gz
+
+# File cấu hình riêng
+application-local.properties
+application-secret.properties
+
+# Maven
+target/
+effective-pom
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml

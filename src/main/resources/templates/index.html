@@ -1,0 +1,1444 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food & Milk Tea - Đặt món online</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f7fb;
+            color: #252525;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 12px rgba(0,0,0,.07);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e85d24;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: #333;
+        }
+
+        .nav {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .nav a {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav a:hover {
+            color: #e85d24;
+        }
+
+        .cart-nav {
+            background: #fff0e8;
+            color: #e85d24;
+            border: none;
+            border-radius: 25px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #f36b37, #ff9d52);
+            color: white;
+            padding: 65px 20px;
+        }
+
+        .hero-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            line-height: 1.25;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .hero-button {
+            display: inline-block;
+            background: white;
+            color: #e85d24;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .hero-icon {
+            font-size: 115px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 20px;
+        }
+
+        .section-title {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .section-desc {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            color: #176b35;
+            background: #e1f7e8;
+        }
+
+        .error {
+            color: #a51e1e;
+            background: #ffe5e5;
+        }
+
+        .search-panel {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .search-panel input,
+        .search-panel select {
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            min-width: 180px;
+            flex: 1;
+            outline: none;
+        }
+
+        .search-panel input:focus,
+        .search-panel select:focus {
+            border-color: #e85d24;
+        }
+
+        .search-btn {
+            border: none;
+            background: #e85d24;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            background: #ca4818;
+        }
+
+        .category-shortcuts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .category-chip {
+            border: 1px solid #f0c5b1;
+            background: #fff5ef;
+            color: #d94f1d;
+            padding: 10px 17px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .category-chip:hover,
+        .category-chip.active {
+            background: #e85d24;
+            color: white;
+            border-color: #e85d24;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,.06);
+            transition: .2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 7px 20px rgba(0,0,0,.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .product-info {
+            padding: 17px;
+        }
+
+        .product-category {
+            color: #e85d24;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 17px;
+            margin-bottom: 9px;
+            min-height: 40px;
+        }
+
+        .product-description {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.5;
+            min-height: 38px;
+            margin-bottom: 12px;
+        }
+
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .product-price {
+            color: #e85d24;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            border: none;
+            border-radius: 7px;
+            background: #e85d24;
+            color: white;
+            padding: 10px 13px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            background: #c94818;
+        }
+
+        .add-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .empty-products {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 10px;
+            color: #777;
+            grid-column: 1 / -1;
+        }
+
+        .cart-section {
+            margin-top: 45px;
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.05);
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .cart-table th,
+        .cart-table td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .cart-table th {
+            background: #fff4ed;
+            color: #333;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-control button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: #ffe9dd;
+            color: #d94f1d;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background: #ffe5e5;
+            color: #c62828;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cart-empty {
+            padding: 25px 0;
+            color: #888;
+            text-align: center;
+        }
+
+        .cart-summary {
+            margin-top: 20px;
+            margin-left: auto;
+            max-width: 350px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+        }
+
+        .summary-total {
+            border-top: 1px solid #ddd;
+            margin-top: 8px;
+            padding-top: 15px;
+            font-size: 21px;
+            color: #e85d24;
+            font-weight: bold;
+        }
+
+        .clear-cart {
+            background: #777;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .checkout-form {
+            margin-top: 35px;
+            border-top: 1px solid #eee;
+            padding-top: 25px;
+        }
+
+        .checkout-form h3 {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .profile-summary {
+            background: #fff5ef;
+            border: 1px solid #f5d0bd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .profile-summary p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .profile-summary a {
+            color: #e85d24;
+            font-weight: bold;
+        }
+
+        .payment-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .payment-option {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .payment-option:has(input:checked) {
+            border-color: #e85d24;
+            background: #fff5ef;
+        }
+
+        .payment-note {
+            font-size: 13px;
+            color: #777;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .order-btn {
+            width: 100%;
+            border: none;
+            background: #e85d24;
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .order-btn:hover {
+            background: #c94818;
+        }
+
+        .order-btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 45px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .footer {
+            background: #252525;
+            color: white;
+            padding: 35px 20px;
+            margin-top: 40px;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .footer p {
+            color: #ccc;
+            line-height: 1.7;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .header-inner {
+                flex-wrap: wrap;
+            }
+
+            .nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .hero {
+                padding: 40px 20px;
+            }
+
+            .hero-inner {
+                text-align: center;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .hero-icon {
+                display: none;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .product-image {
+                height: 140px;
+            }
+
+            .product-info {
+                padding: 12px;
+            }
+
+            .product-name {
+                font-size: 15px;
+            }
+
+            .product-description {
+                font-size: 12px;
+            }
+
+            .product-bottom {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-section {
+                padding: 15px;
+            }
+
+            .cart-table {
+                font-size: 12px;
+            }
+
+            .cart-table th,
+            .cart-table td {
+                padding: 9px 5px;
+            }
+
+            .cart-table .quantity-control {
+                gap: 5px;
+            }
+
+            .cart-table .quantity-control button {
+                width: 23px;
+                height: 23px;
+            }
+
+            .cart-table .remove-btn {
+                padding: 6px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image {
+                height: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-inner">
+
+        <a href="/" class="logo">Food<span>&amp;</span>Milk Tea</a>
+
+        <nav class="nav">
+            <a href="/">Trang chủ</a>
+            <a href="#products">Thực đơn</a>
+            <a href="#features">Dịch vụ</a>
+            <a href="#footer">Liên hệ</a>
+            <a th:href="@{/my-account}">👤 Hồ sơ</a>
+            <a th:href="@{/my-orders}">📦 Đơn hàng</a>
+        </nav>
+
+        <button class="cart-nav" type="button" onclick="scrollToCart()">
+            🛒 Giỏ hàng (<span id="cartCount">0</span>)
+        </button>
+
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+
+        <div class="hero-content">
+            <h1>Đặt món ngon<br>Giao tận nơi!</h1>
+
+            <p>
+                Food &amp; Milk Tea mang đến những món ăn thơm ngon,
+                chất lượng và tiện lợi. Chọn món yêu thích và đặt hàng ngay!
+            </p>
+
+            <a href="#products" class="hero-button">
+                Khám phá thực đơn
+            </a>
+        </div>
+
+        <div class="hero-icon">🍔 🍟 🥤</div>
+
+    </div>
+</section>
+
+<main class="container">
+
+    <div th:if="${success != null}"
+         class="message success"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error != null}"
+         class="message error"
+         th:text="${error}">
+    </div>
+
+    <section id="products">
+
+        <h2 class="section-title">🍽️ Thực đơn của chúng tôi</h2>
+
+        <p class="section-desc">
+            Lựa chọn món ăn và đồ uống yêu thích của bạn.
+        </p>
+
+        <!-- TÌM KIẾM VÀ LỌC DANH MỤC -->
+        <form action="/" method="get" class="search-panel">
+
+            <input type="text"
+                   name="keyword"
+                   placeholder="Nhập tên món ăn cần tìm..."
+                   th:value="${keyword}">
+
+            <select name="category">
+
+                <option value="">Tất cả danh mục</option>
+
+                <option th:each="cat : ${categories}"
+                        th:value="${cat}"
+                        th:text="${cat}"
+                        th:selected="${selectedCategory != null and selectedCategory == cat}">
+                </option>
+
+            </select>
+
+            <button type="submit" class="search-btn">
+                🔍 Tìm kiếm
+            </button>
+
+            <a href="/"
+               class="search-btn"
+               style="background:#777;">
+                Xóa lọc
+            </a>
+
+            <!-- CÁC NÚT DANH MỤC NHANH -->
+            <div class="category-shortcuts">
+
+                <button type="submit"
+                        name="category"
+                        value=""
+                        class="category-chip"
+                        th:classappend="${selectedCategory == null or selectedCategory == ''} ? ' active' : ''">
+                    🍽️ Tất cả
+                </button>
+
+                <button type="submit"
+                        name="category"
+                        value="Đồ uống"
+                        class="category-chip"
+                        th:classappend="${selectedCategory == 'Đồ uống'} ? ' active' : ''">
+                    🥤 Đồ uống
+                </button>
+
+                <button type="submit"
+                        th:each="cat : ${categories}"
+                        th:if="${cat != 'Đồ uống'}"
+                        name="category"
+                        th:value="${cat}"
+                        th:text="${'🍴 ' + cat}"
+                        class="category-chip"
+                        th:classappend="${selectedCategory == cat} ? ' active' : ''">
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- DANH SÁCH SẢN PHẨM -->
+        <div class="product-grid">
+
+            <div class="product-card"
+                 th:each="product : ${products}">
+
+                <img class="product-image"
+                     th:src="${product.imageUrl}"
+                     th:alt="${product.name}"
+                     onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Food+Milk+Tea';">
+
+                <div class="product-info">
+
+                    <div class="product-category"
+                         th:text="${product.category}">
+                        Danh mục
+                    </div>
+
+                    <h3 class="product-name"
+                        th:text="${product.name}">
+                        Tên sản phẩm
+                    </h3>
+
+                    <p class="product-description"
+                       th:text="${product.description}">
+                        Mô tả sản phẩm
+                    </p>
+
+                    <div class="product-bottom">
+
+                        <span class="product-price js-money"
+                              th:attr="data-price=${product.price}"
+                              th:text="${product.price}">
+                            0
+                        </span>
+
+                        <button type="button"
+                                class="add-btn"
+                                th:attr="
+                                    data-id=${product.id},
+                                    data-name=${product.name},
+                                    data-price=${product.price},
+                                    data-image=${product.imageUrl},
+                                    data-stock=${product.stock}"
+                                th:disabled="${product.stock != null and product.stock <= 0}"
+                                onclick="window.addToCart(this)">
+
+                            <span th:if="${product.stock == null or product.stock > 0}">
+                                + Thêm món
+                            </span>
+
+                            <span th:if="${product.stock != null and product.stock <= 0}">
+                                Hết hàng
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    <p style="font-size:12px;color:#888;margin-top:10px;"
+                       th:if="${product.stock != null}"
+                       th:text="${'Còn lại: ' + product.stock}">
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="empty-products"
+                 th:if="${#lists.isEmpty(products)}">
+
+                <h3>Không tìm thấy sản phẩm!</h3>
+
+                <p>Vui lòng thử từ khóa hoặc danh mục khác.</p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- GIỎ HÀNG -->
+    <section class="cart-section" id="cart">
+
+        <h2 class="section-title">🛒 Giỏ hàng của bạn</h2>
+
+        <p class="section-desc">
+            Kiểm tra món ăn và đồ uống trước khi đặt hàng.
+        </p>
+
+        <div id="cartContent">
+
+            <div class="cart-empty" id="cartEmpty">
+                Giỏ hàng đang trống. Hãy chọn món nhé!
+            </div>
+
+            <div id="cartTableContainer"
+                 style="display:none;overflow-x:auto;">
+
+                <table class="cart-table">
+
+                    <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th>Xóa</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="cartItems"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="cart-summary">
+
+            <div class="summary-row">
+                <span>Tạm tính:</span>
+                <strong id="subtotal">0 đ</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Phí giao hàng:</span>
+                <strong id="shippingFee">0 đ</strong>
+            </div>
+
+            <div class="summary-row summary-total">
+                <span>Tổng tiền:</span>
+                <span id="total">0 đ</span>
+            </div>
+
+            <button type="button"
+                    class="clear-cart"
+                    onclick="clearCart()">
+                Xóa toàn bộ giỏ hàng
+            </button>
+
+        </div>
+
+        <!-- XÁC NHẬN ĐƠN HÀNG -->
+        <div class="checkout-form">
+
+            <h3>📋 Xác nhận đơn hàng</h3>
+
+            <div class="profile-summary">
+
+                <strong>Thông tin nhận hàng</strong>
+
+                <p>
+                    Đơn hàng sẽ tự động sử dụng họ tên, số điện thoại
+                    và địa chỉ đã lưu trong hồ sơ khách hàng của bạn.
+                </p>
+
+                <a th:href="@{/my-account}">
+                    Kiểm tra hoặc cập nhật hồ sơ
+                </a>
+
+            </div>
+
+            <form id="orderForm"
+                  th:action="@{/place-order}"
+                  method="post">
+
+                <div class="form-group">
+
+                    <label>Phương thức thanh toán *</label>
+
+                    <div class="payment-options">
+
+                        <label class="payment-option">
+
+                            <input type="radio"
+                                   name="paymentMethod"
+                                   value="COD"
+                                   checked>
+
+                            <span>
+                                💵 Thanh toán khi nhận hàng (COD)
+                            </span>
+
+                        </label>
+
+                        <label class="payment-option">
+
+                            <input type="radio"
+                                   name="paymentMethod"
+                                   value="QR">
+
+                            <span>
+                                📱 Thanh toán bằng mã QR
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                    <p class="payment-note">
+                        Thanh toán QR hiện là chức năng mô phỏng phục vụ
+                        kiểm thử website, chưa kết nối ngân hàng hoặc
+                        cổng thanh toán thực tế.
+                    </p>
+
+                </div>
+
+                <div id="orderHiddenFields"></div>
+
+                <button type="submit"
+                        class="order-btn"
+                        id="orderButton">
+                    ĐẶT MÓN NGAY
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- DỊCH VỤ -->
+    <section class="features" id="features">
+
+        <div class="feature-card">
+            <div class="feature-icon">🍔</div>
+            <h3>Món ăn chất lượng</h3>
+            <p>
+                Thực đơn đa dạng, nguyên liệu được lựa chọn kỹ càng.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3>Giao hàng tiện lợi</h3>
+            <p>
+                Đặt món trực tuyến nhanh chóng và thuận tiện.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h3>Thanh toán linh hoạt</h3>
+            <p>
+                Hỗ trợ thanh toán khi nhận hàng và QR mô phỏng.
+            </p>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" id="footer">
+
+    <div class="footer-inner">
+
+        <div>
+            <h2>Food &amp; Milk Tea</h2>
+            <p>Đặt món ngon - Giao tận nơi.</p>
+        </div>
+
+        <div>
+            <h3>Thông tin liên hệ</h3>
+            <p>Địa chỉ: Việt Nam</p>
+            <p>Website: Food &amp; Milk Tea</p>
+        </div>
+
+        <div>
+            <h3>Giờ hoạt động</h3>
+            <p>Thứ 2 - Chủ nhật</p>
+            <p>08:00 - 22:00</p>
+        </div>
+
+    </div>
+
+</footer>
+
+<script>
+    // ==============================
+    // CẤU HÌNH GIỎ HÀNG
+    // ==============================
+
+    window.cart = [];
+
+    const SHIPPING_FEE = 15000;
+
+    // ĐỊNH DẠNG TIỀN VIỆT NAM
+    function formatMoney(value) {
+
+        const amount = Number(value);
+
+        if (!Number.isFinite(amount)) {
+            return "0 đ";
+        }
+
+        return new Intl.NumberFormat("vi-VN", {
+            maximumFractionDigits: 0
+        }).format(amount) + " đ";
+    }
+
+    // ĐỊNH DẠNG GIÁ SẢN PHẨM
+    function formatProductPrices() {
+
+        document.querySelectorAll(".js-money").forEach(element => {
+
+            element.textContent =
+                formatMoney(element.dataset.price);
+
+        });
+    }
+
+    // TÌM SẢN PHẨM TRONG GIỎ
+    function findCartItem(productId) {
+
+        return window.cart.find(
+            item => String(item.id) === String(productId)
+        );
+    }
+
+    // THÊM SẢN PHẨM
+    window.addToCart = function(button) {
+
+        const id = button.dataset.id;
+        const name = button.dataset.name;
+        const price = Number(button.dataset.price);
+        const image = button.dataset.image || "";
+
+        const stock = button.dataset.stock === ""
+            ? 100
+            : Number(button.dataset.stock);
+
+        if (!id || !name || !Number.isFinite(price) || price <= 0) {
+
+            alert("Thông tin sản phẩm không hợp lệ!");
+            return;
+        }
+
+        if (!Number.isFinite(stock) || stock <= 0) {
+
+            alert("Sản phẩm đã hết hàng!");
+            return;
+        }
+
+        const existingItem = findCartItem(id);
+
+        if (existingItem) {
+
+            if (existingItem.quantity >= existingItem.stock) {
+
+                alert("Số lượng vượt quá tồn kho!");
+                return;
+            }
+
+            existingItem.quantity++;
+
+        } else {
+
+            window.cart.push({
+                id: id,
+                name: name,
+                price: price,
+                image: image,
+                stock: stock,
+                quantity: 1
+            });
+
+        }
+
+        renderCart();
+
+        alert("Đã thêm " + name + " vào giỏ hàng!");
+    };
+
+    // TĂNG SỐ LƯỢNG
+    function increaseQuantity(id) {
+
+        const item = findCartItem(id);
+
+        if (!item) return;
+
+        if (item.quantity >= item.stock) {
+
+            alert("Số lượng vượt quá tồn kho!");
+            return;
+        }
+
+        item.quantity++;
+
+        renderCart();
+    }
+
+    // GIẢM SỐ LƯỢNG
+    function decreaseQuantity(id) {
+
+        const item = findCartItem(id);
+
+        if (!item) return;
+
+        item.quantity--;
+
+        if (item.quantity <= 0) {
+
+            window.cart = window.cart.filter(
+                product => String(product.id) !== String(id)
+            );
+
+        }
+
+        renderCart();
+    }
+
+    // XÓA MỘT SẢN PHẨM
+    function removeItem(id) {
+
+        window.cart = window.cart.filter(
+            item => String(item.id) !== String(id)
+        );
+
+        renderCart();
+    }
+
+    // XÓA TOÀN BỘ GIỎ HÀNG
+    function clearCart() {
+
+        if (window.cart.length === 0) {
+
+            alert("Giỏ hàng đang trống!");
+            return;
+        }
+
+        if (!confirm("Bạn có chắc muốn xóa toàn bộ giỏ hàng?")) {
+            return;
+        }
+
+        window.cart = [];
+
+        renderCart();
+    }
+
+    // HIỂN THỊ GIỎ HÀNG
+    function renderCart() {
+
+        const cartItems =
+            document.getElementById("cartItems");
+
+        const cartEmpty =
+            document.getElementById("cartEmpty");
+
+        const tableContainer =
+            document.getElementById("cartTableContainer");
+
+        cartItems.innerHTML = "";
+
+        let subtotal = 0;
+        let totalQuantity = 0;
+
+        if (window.cart.length === 0) {
+
+            cartEmpty.style.display = "block";
+            tableContainer.style.display = "none";
+
+        } else {
+
+            cartEmpty.style.display = "none";
+            tableContainer.style.display = "block";
+
+            window.cart.forEach(item => {
+
+                const itemTotal = item.price * item.quantity;
+
+                subtotal += itemTotal;
+                totalQuantity += item.quantity;
+
+                const row = document.createElement("tr");
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = item.name;
+
+                const priceCell = document.createElement("td");
+                priceCell.textContent = formatMoney(item.price);
+
+                const quantityCell = document.createElement("td");
+
+                const quantityControl =
+                    document.createElement("div");
+
+                quantityControl.className = "quantity-control";
+
+                const minusButton =
+                    document.createElement("button");
+
+                minusButton.type = "button";
+                minusButton.textContent = "-";
+
+                minusButton.addEventListener("click", () => {
+                    decreaseQuantity(item.id);
+                });
+
+                const quantityText =
+                    document.createElement("span");
+
+                quantityText.textContent = item.quantity;
+
+                const plusButton =
+                    document.createElement("button");
+
+                plusButton.type = "button";
+                plusButton.textContent = "+";
+
+                plusButton.addEventListener("click", () => {
+                    increaseQuantity(item.id);
+                });
+
+                quantityControl.appendChild(minusButton);
+                quantityControl.appendChild(quantityText);
+                quantityControl.appendChild(plusButton);
+
+                quantityCell.appendChild(quantityControl);
+
+                const totalCell = document.createElement("td");
+
+                totalCell.textContent =
+                    formatMoney(itemTotal);
+
+                const removeCell = document.createElement("td");
+
+                const removeButton =
+                    document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.className = "remove-btn";
+                removeButton.textContent = "Xóa";
+
+                removeButton.addEventListener("click", () => {
+                    removeItem(item.id);
+                });
+
+                removeCell.appendChild(removeButton);
+
+                row.appendChild(nameCell);
+                row.appendChild(priceCell);
+                row.appendChild(quantityCell);
+                row.appendChild(totalCell);
+                row.appendChild(removeCell);
+
+                cartItems.appendChild(row);
+
+            });
+
+        }
+
+        const shippingFee = window.cart.length > 0
+            ? SHIPPING_FEE
+            : 0;
+
+        const total = subtotal + shippingFee;
+
+        document.getElementById("cartCount").textContent =
+            totalQuantity;
+
+        document.getElementById("subtotal").textContent =
+            formatMoney(subtotal);
+
+        document.getElementById("shippingFee").textContent =
+            formatMoney(shippingFee);
+
+        document.getElementById("total").textContent =
+            formatMoney(total);
+    }
+
+    // CUỘN ĐẾN GIỎ HÀNG
+    function scrollToCart() {
+
+        document.getElementById("cart").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    // GỬI ĐƠN HÀNG
+    document.getElementById("orderForm").addEventListener(
+        "submit",
+        function(event) {
+
+            if (window.cart.length === 0) {
+
+                event.preventDefault();
+
+                alert("Vui lòng thêm ít nhất một món vào giỏ hàng!");
+
+                return;
+            }
+
+            const hiddenFields =
+                document.getElementById("orderHiddenFields");
+
+            hiddenFields.innerHTML = "";
+
+            // GỬI ID VÀ SỐ LƯỢNG SẢN PHẨM
+            window.cart.forEach(item => {
+
+                const productIdInput =
+                    document.createElement("input");
+
+                productIdInput.type = "hidden";
+                productIdInput.name = "productIds";
+                productIdInput.value = item.id;
+
+                const quantityInput =
+                    document.createElement("input");
+
+                quantityInput.type = "hidden";
+                quantityInput.name = "quantities";
+                quantityInput.value = item.quantity;
+
+                hiddenFields.appendChild(productIdInput);
+                hiddenFields.appendChild(quantityInput);
+
+            });
+
+            const orderButton =
+                document.getElementById("orderButton");
+
+            orderButton.disabled = true;
+
+            orderButton.textContent =
+                "ĐANG GỬI ĐƠN HÀNG...";
+        }
+    );
+
+    // KHỞI TẠO TRANG
+    document.addEventListener("DOMContentLoaded", function() {
+
+        formatProductPrices();
+
+        renderCart();
+
+        console.log("Food & Milk Tea đã tải thành công.");
+
+        console.log(
+            "addToCart:",
+            typeof window.addToCart
+        );
+
+    });
+</script>
+
+</body>
+</html>

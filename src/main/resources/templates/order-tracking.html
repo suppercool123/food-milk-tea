@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết đơn hàng - Food & Milk Tea</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f7fb;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 18px 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+        }
+
+        .logo {
+            color: #e85d24;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 15px;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .card h3 {
+            color: #e85d24;
+            margin-bottom: 18px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item {
+            line-height: 1.7;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #fff0e8;
+            color: #e85d24;
+            font-weight: bold;
+        }
+
+        .status-shipping {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #fff4ed;
+        }
+
+        .money {
+            color: #e85d24;
+            font-weight: bold;
+        }
+
+        .total {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            color: #e85d24;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            background: #e85d24;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn-secondary {
+            background: #666;
+        }
+
+        .btn-confirm {
+            background: #28a745;
+        }
+
+        .btn-confirm:hover {
+            background: #218838;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .confirm-box {
+            background: #fff8f2;
+            border: 1px solid #ffd9c5;
+        }
+
+        .confirm-box p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">Food & Milk Tea</div>
+</header>
+
+<main class="container">
+
+    <div class="page-title">
+        <h2>📦 Chi tiết đơn hàng</h2>
+        <p style="color:#777;margin-top:8px;">
+            Xem thông tin và tình trạng đơn hàng của bạn.
+        </p>
+    </div>
+
+    <!-- THÔNG BÁO -->
+    <div th:if="${successMessage}"
+         class="message message-success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message message-error"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+    <section class="card">
+        <h3>Thông tin đơn hàng</h3>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <strong>Mã đơn hàng</strong>
+                <span th:text="${order.id}">1</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Ngày đặt hàng</strong>
+                <span th:text="${order.createdAt != null
+                    ? #temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')
+                    : 'Chưa có thông tin'}">
+                </span>
+            </div>
+
+            <div class="info-item">
+                <strong>Trạng thái đơn hàng</strong>
+
+                <span class="status"
+                      th:if="${order.status == 'PENDING'}">
+                    CHỜ XÁC NHẬN
+                </span>
+
+                <span class="status"
+                      th:if="${order.status == 'CONFIRMED'}">
+                    ĐÃ XÁC NHẬN
+                </span>
+
+                <span class="status status-shipping"
+                      th:if="${order.status == 'SHIPPING'}">
+                    ĐANG GIAO HÀNG
+                </span>
+
+                <span class="status status-completed"
+                      th:if="${order.status == 'COMPLETED'}">
+                    ĐÃ HOÀN THÀNH
+                </span>
+
+                <span class="status status-cancelled"
+                      th:if="${order.status == 'CANCELLED'}">
+                    ĐÃ HỦY
+                </span>
+
+                <span class="status"
+                      th:if="${order.status != 'PENDING'
+                          and order.status != 'CONFIRMED'
+                          and order.status != 'SHIPPING'
+                          and order.status != 'COMPLETED'
+                          and order.status != 'CANCELLED'}"
+                      th:text="${order.status}">
+                </span>
+            </div>
+
+            <div class="info-item">
+                <strong>Trạng thái thanh toán</strong>
+                <span class="status" th:text="${order.paymentStatus}">
+                    UNPAID
+                </span>
+            </div>
+
+            <div class="info-item">
+                <strong>Phương thức thanh toán</strong>
+                <span th:text="${order.paymentMethod == 'COD'
+                    ? 'Thanh toán khi nhận hàng (COD)'
+                    : order.paymentMethod == 'QR'
+                    ? 'Thanh toán bằng mã QR'
+                    : order.paymentMethod}">
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KHÁCH XÁC NHẬN ĐÃ NHẬN HÀNG -->
+    <section class="card confirm-box"
+             th:if="${order.status == 'SHIPPING'}">
+
+        <h3>🚚 Đơn hàng đang được giao đến bạn</h3>
+
+        <p>
+            Khi đã nhận đầy đủ món ăn, bạn hãy nhấn nút bên dưới
+            để xác nhận hoàn tất đơn hàng.
+        </p>
+
+        <form th:action="@{/my-orders/{id}/confirm-received(id=${order.id})}"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-confirm"
+                    onclick="return confirm('Bạn xác nhận đã nhận đầy đủ đơn hàng này?')">
+
+                ✓ ĐÃ NHẬN HÀNG
+
+            </button>
+
+        </form>
+    </section>
+
+    <!-- ĐÃ HOÀN THÀNH -->
+    <section class="card"
+             th:if="${order.status == 'COMPLETED'}"
+             style="background:#f0fff4;border:1px solid #b7e4c7;">
+
+        <h3 style="color:#218838;">
+            ✓ Đơn hàng đã hoàn thành
+        </h3>
+
+        <p style="line-height:1.7;">
+            Bạn đã xác nhận nhận hàng thành công.
+            Cảm ơn bạn đã mua sắm tại Food & Milk Tea!
+        </p>
+
+    </section>
+
+    <!-- THÔNG TIN KHÁCH HÀNG -->
+    <section class="card">
+        <h3>Thông tin nhận hàng</h3>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <strong>Họ và tên</strong>
+                <span th:text="${order.customerName}"></span>
+            </div>
+
+            <div class="info-item">
+                <strong>Số điện thoại</strong>
+                <span th:text="${order.phone}"></span>
+            </div>
+
+            <div class="info-item" style="grid-column:1/-1;">
+                <strong>Địa chỉ giao hàng</strong>
+                <span th:text="${order.address}"></span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DANH SÁCH MÓN ĂN -->
+    <section class="card">
+        <h3>Chi tiết các món đã đặt</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên món ăn</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="item, iter : ${items}">
+                        <td th:text="${iter.count}">1</td>
+
+                        <td th:text="${item.productName}">
+                            Tên món
+                        </td>
+
+                        <td class="money"
+                            th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </td>
+
+                        <td th:text="${item.quantity}">1</td>
+
+                        <td class="money"
+                            th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td colspan="5" style="text-align:center;">
+                            Không có sản phẩm trong đơn hàng.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total">
+            Tổng tiền:
+            <span th:text="${#numbers.formatDecimal(order.total, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                0 đ
+            </span>
+        </div>
+    </section>
+
+    <!-- ĐIỀU HƯỚNG -->
+    <div class="actions">
+        <a th:href="@{/my-orders}" class="btn btn-secondary">
+            ← Quay lại đơn hàng
+        </a>
+
+        <a th:href="@{/}" class="btn">
+            🏠 Về trang chủ
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html>

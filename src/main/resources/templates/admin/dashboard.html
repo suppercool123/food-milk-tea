@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Food & Milk Tea</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            color: #263238;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e85d04, #ff8c42);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 0;
+        }
+
+        .logout-form {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: 2px solid white;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #b02a37;
+            transform: translateY(-2px);
+        }
+
+        .nav {
+            background: white;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .nav a {
+            color: #e85d04;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .nav a:hover {
+            color: #9d3900;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            color: #37474f;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            border-top: 5px solid #e85d04;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #607d8b;
+            font-size: 16px;
+            margin: 0 0 18px;
+        }
+
+        .number {
+            font-size: 27px;
+            font-weight: bold;
+            color: #e85d04;
+            overflow-wrap: anywhere;
+        }
+
+        .orange {
+            border-color: #e85d04;
+        }
+
+        .blue {
+            border-color: #2196f3;
+        }
+
+        .green {
+            border-color: #2eaf62;
+        }
+
+        .purple {
+            border-color: #805ad5;
+        }
+
+        .blue .number {
+            color: #2196f3;
+        }
+
+        .green .number {
+            color: #2eaf62;
+        }
+
+        .purple .number {
+            color: #805ad5;
+        }
+
+        .management {
+            margin-top: 40px;
+        }
+
+        .management h2 {
+            color: #37474f;
+            margin-bottom: 20px;
+        }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .management-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .management-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .management-card h3 {
+            color: #e85d04;
+            margin-top: 0;
+        }
+
+        .management-card p {
+            color: #607d8b;
+            line-height: 1.6;
+            min-height: 45px;
+        }
+
+        .management-btn {
+            display: inline-block;
+            background: #e85d04;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .management-btn:hover {
+            background: #c94d00;
+            color: white;
+        }
+
+        .product-btn {
+            background: #2196f3;
+        }
+
+        .product-btn:hover {
+            background: #1565c0;
+        }
+
+        .revenue-btn {
+            background: #2eaf62;
+        }
+
+        .revenue-btn:hover {
+            background: #218838;
+        }
+
+        .account-btn {
+            background: #805ad5;
+        }
+
+        .account-btn:hover {
+            background: #633bb5;
+        }
+
+        .footer {
+            text-align: center;
+            color: #78909c;
+            padding: 30px 15px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 900px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .management-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .dashboard,
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 75px 15px 25px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .logout-form {
+                top: 15px;
+                right: 15px;
+            }
+
+            .logout-btn {
+                padding: 9px 14px;
+            }
+
+            .nav {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <form th:action="@{/logout}"
+          method="post"
+          class="logout-form">
+
+        <button type="submit" class="logout-btn">
+            Đăng xuất
+        </button>
+
+    </form>
+
+    <h1>FOOD & MILK TEA</h1>
+    <p>Hệ thống quản trị cửa hàng</p>
+
+</header>
+
+<nav class="nav">
+    <a href="/admin/orders">Quản lý đơn hàng</a>
+    <a href="/admin/products">Quản lý sản phẩm</a>
+    <a href="/admin/revenue">Thống kê doanh thu</a>
+    <a href="/admin/accounts">Quản lý tài khoản</a>
+</nav>
+
+<main class="container">
+
+    <h2 class="section-title">Tổng quan hoạt động</h2>
+
+    <div class="dashboard">
+
+        <div class="card orange">
+            <h3>Tổng đơn hàng</h3>
+            <div class="number" th:text="${totalOrders}">0</div>
+        </div>
+
+        <div class="card blue">
+            <h3>Đơn chờ xác nhận</h3>
+            <div class="number" th:text="${pendingOrders}">0</div>
+        </div>
+
+        <div class="card green">
+            <h3>Đơn đã hoàn thành</h3>
+            <div class="number" th:text="${completedOrders}">0</div>
+        </div>
+
+        <div class="card purple">
+            <h3>Tổng doanh thu</h3>
+            <div class="number"
+                 th:text="${#numbers.formatDecimal(revenue, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                0 VNĐ
+            </div>
+        </div>
+
+    </div>
+
+    <section class="management">
+
+        <h2>Chức năng quản trị</h2>
+
+        <div class="management-grid">
+
+            <div class="management-card">
+                <h3>Quản lý đơn hàng</h3>
+
+                <p>
+                    Xem danh sách đơn hàng, thông tin khách hàng
+                    và cập nhật trạng thái đơn hàng.
+                </p>
+
+                <a href="/admin/orders" class="management-btn">
+                    Quản lý đơn hàng
+                </a>
+            </div>
+
+            <div class="management-card">
+                <h3>Quản lý sản phẩm</h3>
+
+                <p>
+                    Thêm sản phẩm mới, chỉnh sửa giá bán,
+                    số lượng tồn kho và xóa sản phẩm.
+                </p>
+
+                <a href="/admin/products"
+                   class="management-btn product-btn">
+                    Quản lý sản phẩm
+                </a>
+            </div>
+
+            <div class="management-card">
+                <h3>Thống kê doanh thu</h3>
+
+                <p>
+                    Theo dõi doanh thu trong ngày,
+                    trong tháng và doanh thu theo từng ngày.
+                </p>
+
+                <a href="/admin/revenue"
+                   class="management-btn revenue-btn">
+                    Xem doanh thu
+                </a>
+            </div>
+
+            <div class="management-card">
+                <h3>Quản lý tài khoản</h3>
+
+                <p>
+                    Tạo tài khoản quản trị, phân quyền ADMIN,
+                    STAFF, SUPER_ADMIN và khóa hoặc mở khóa tài khoản.
+                </p>
+
+                <a href="/admin/accounts"
+                   class="management-btn account-btn">
+                    Quản lý tài khoản
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    Food & Milk Tea - Trang quản trị hệ thống
+</footer>
+
+</body>
+</html>
